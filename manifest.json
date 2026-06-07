@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">神大めしルーレット</title>
+  <rect width="512" height="512" rx="112" fill="#1d75d8"/>
+  <circle cx="256" cy="256" r="172" fill="#fffaf0"/>
+  <path d="M256 92a164 164 0 0 1 142 82L256 256z" fill="#ffd166"/>
+  <path d="M398 174a164 164 0 0 1 0 164L256 256z" fill="#4cc9a0"/>
+  <path d="M398 338a164 164 0 0 1-142 82V256z" fill="#ff7a59"/>
+  <path d="M256 420a164 164 0 0 1-142-82l142-82z" fill="#74b9ff"/>
+  <path d="M114 338a164 164 0 0 1 0-164l142 82z" fill="#f8b4c4"/>
+  <path d="M114 174A164 164 0 0 1 256 92v164z" fill="#ffe58f"/>
+  <circle cx="256" cy="256" r="58" fill="#1d75d8"/>
+  <circle cx="256" cy="256" r="22" fill="#fffaf0"/>
+  <path d="M256 52l24 58h-48z" fill="#123b70"/>
+  <text x="256" y="292" text-anchor="middle" font-size="94" font-family="Arial, sans-serif" font-weight="700" fill="#123b70">飯</text>
+</svg>

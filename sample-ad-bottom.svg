@@ -1,0 +1,18 @@
+{
+  "name": "神大めしルーレット",
+  "short_name": "神大めし",
+  "description": "六甲・六甲道周辺の飲食店をルーレットで決める非公式アプリ",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fffaf0",
+  "theme_color": "#1d75d8",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

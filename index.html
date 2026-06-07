@@ -1,0 +1,93 @@
+import { ENABLE_ANALYTICS, GA_MEASUREMENT_ID } from '../config';
+import type { Ad, Shop } from '../types';
+
+type GtagCommand = 'js' | 'config' | 'event';
+type EventParams = Record<string, string | number | boolean | undefined>;
+
+declare global {
+  interface Window {
+    dataLayer?: unknown[];
+    gtag?: (command: GtagCommand, target: string | Date, params?: EventParams) => void;
+  }
+}
+
+const analyticsEnabled = ENABLE_ANALYTICS && Boolean(GA_MEASUREMENT_ID);
+let initialized = false;
+
+export function initAnalytics(): void {
+  if (!analyticsEnabled || initialized || typeof window === 'undefined') {
+    return;
+  }
+
+  initialized = true;
+  window.dataLayer = window.dataLayer ?? [];
+  window.gtag = function gtag(command, target, params) {
+    window.dataLayer?.push([command, target, params]);
+  };
+
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
+  document.head.appendChild(script);
+
+  window.gtag('js', new Date());
+  window.gtag('config', GA_MEASUREMENT_ID, { send_page_view: false });
+}
+
+export function trackPageView(): void {
+  trackEvent('page_view', {
+    page_title: document.title,
+    page_location: window.location.href,
+    page_path: window.location.pathname,
+  });
+}
+
+export function trackRouletteSpin(areaFilter: string, purposeFilter: string, candidateCount: number): void {
+  trackEvent('roulette_spin', {
+    area_filter: areaFilter,
+    purpose_filter: purposeFilter,
+    candidate_count: candidateCount,
+  });
+}
+
+export function trackRouletteResult(shop: Shop): void {
+  trackEvent('roulette_result', {
+    shop_id: shop.id,
+    shop_name: shop.name,
+    area: shop.area,
+    category: shop.category,
+  });
+}
+
+export function trackAdClick(ad: Ad): void {
+  trackEvent('ad_click', {
+    ad_id: ad.id,
+    ad_title: ad.title,
+    ad_position: ad.position,
+  });
+}
+
+export function trackAdImpression(ad: Ad): void {
+  trackEvent('ad_impression', {
+    ad_id: ad.id,
+    ad_title: ad.title,
+    ad_position: ad.position,
+  });
+}
+
+export function trackMapOpen(shop: Shop): void {
+  trackEvent('map_open', {
+    shop_id: shop.id,
+    shop_name: shop.name,
+    area: shop.area,
+    category: shop.category,
+  });
+}
+
+function trackEvent(eventName: string, params?: EventParams): void {
+  if (!analyticsEnabled || !window.gtag) {
+    return;
+  }
+
+  window.gtag('event', eventName, params);
+}

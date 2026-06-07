@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="260" viewBox="0 0 960 260" role="img" aria-labelledby="title desc">
+  <title id="title">サンプル広告 下部</title>
+  <desc id="desc">神大生向けのサンプル広告画像です。</desc>
+  <rect width="960" height="260" rx="28" fill="#fff3df"/>
+  <rect x="32" y="32" width="896" height="196" rx="22" fill="#ffffff"/>
+  <circle cx="136" cy="130" r="58" fill="#ff7a59"/>
+  <path d="M106 147c22-35 38-35 60 0" fill="none" stroke="#ffffff" stroke-width="15" stroke-linecap="round"/>
+  <circle cx="118" cy="116" r="9" fill="#ffffff"/>
+  <circle cx="154" cy="116" r="9" fill="#ffffff"/>
+  <text x="228" y="118" fill="#5a2b1f" font-size="40" font-family="Arial, sans-serif" font-weight="700">下部サンプル広告</text>
+  <text x="228" y="166" fill="#6f5b50" font-size="26" font-family="Arial, sans-serif">linkUrl を入れるとクリックで外部サイトへ移動します</text>
+</svg>

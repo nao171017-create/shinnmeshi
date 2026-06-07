@@ -1,0 +1,143 @@
+import type { Ad, Shop } from '../types';
+
+const TRUE_VALUES = new Set(['true', '1', 'yes']);
+
+export function parseBoolean(value: string | undefined): boolean {
+  const normalized = (value ?? '').trim().toLowerCase();
+  return TRUE_VALUES.has(normalized);
+}
+
+export function parseWeight(value: string | undefined): number {
+  const weight = Number((value ?? '').trim());
+  return Number.isFinite(weight) && weight > 0 ? weight : 1;
+}
+
+export function parseCsvRows(csvText: string): Record<string, string>[] {
+  const rows = toRows(csvText);
+  const [headerRow, ...bodyRows] = rows;
+
+  if (!headerRow) {
+    return [];
+  }
+
+  const headers = headerRow.map((header, index) =>
+    index === 0 ? header.replace(/^\uFEFF/, '').trim() : header.trim(),
+  );
+
+  return bodyRows
+    .filter((row) => row.some((value) => value.trim() !== ''))
+    .map((row) => {
+      const record: Record<string, string> = {};
+      headers.forEach((header, index) => {
+        record[header] = (row[index] ?? '').trim();
+      });
+      return record;
+    });
+}
+
+export function parseShopsCsv(csvText: string): Shop[] {
+  return parseCsvRows(csvText)
+    .map((row): Shop | null => {
+      if (!hasRequiredFields(row, ['id', 'name', 'area', 'category', 'googleMapUrl'])) {
+        return null;
+      }
+
+      const imageUrl = row.imageUrl?.trim();
+
+      const shop: Shop = {
+        id: row.id,
+        name: row.name,
+        area: row.area,
+        category: row.category,
+        tags: parseTags(row.tags),
+        description: row.description ?? '',
+        googleMapUrl: row.googleMapUrl,
+        weight: parseWeight(row.weight),
+        isActive: parseBoolean(row.isActive),
+      };
+
+      if (imageUrl) {
+        shop.imageUrl = imageUrl;
+      }
+
+      return shop;
+    })
+    .filter((shop): shop is Shop => shop !== null);
+}
+
+export function parseAdsCsv(csvText: string): Ad[] {
+  return parseCsvRows(csvText)
+    .map((row): Ad | null => {
+      if (!hasRequiredFields(row, ['id', 'title', 'imageUrl', 'linkUrl', 'position'])) {
+        return null;
+      }
+
+      return {
+        id: row.id,
+        title: row.title,
+        imageUrl: row.imageUrl,
+        linkUrl: row.linkUrl,
+        position: row.position,
+        isActive: parseBoolean(row.isActive),
+      };
+    })
+    .filter((ad): ad is Ad => ad !== null);
+}
+
+function parseTags(value: string | undefined): string[] {
+  return (value ?? '')
+    .split(',')
+    .map((tag) => tag.trim())
+    .filter(Boolean);
+}
+
+function hasRequiredFields(row: Record<string, string>, fields: string[]): boolean {
+  return fields.every((field) => Boolean(row[field]?.trim()));
+}
+
+function toRows(csvText: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = '';
+  let inQuotes = false;
+
+  for (let index = 0; index < csvText.length; index += 1) {
+    const char = csvText[index];
+    const nextChar = csvText[index + 1];
+
+    if (char === '"') {
+      if (inQuotes && nextChar === '"') {
+        field += '"';
+        index += 1;
+      } else {
+        inQuotes = !inQuotes;
+      }
+      continue;
+    }
+
+    if (char === ',' && !inQuotes) {
+      row.push(field);
+      field = '';
+      continue;
+    }
+
+    if ((char === '\n' || char === '\r') && !inQuotes) {
+      if (char === '\r' && nextChar === '\n') {
+        index += 1;
+      }
+
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = '';
+      continue;
+    }
+
+    field += char;
+  }
+
+  row.push(field);
+  rows.push(row);
+
+  return rows;
+}

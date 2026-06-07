@@ -1,0 +1,56 @@
+import { CATEGORY_LABELS } from '../config';
+import type { Shop } from '../types';
+
+export function filterShops(shops: Shop[], areaFilter: string, purposeFilter: string): Shop[] {
+  return shops.filter((shop) => {
+    if (!shop.isActive) {
+      return false;
+    }
+
+    const areaMatches = areaFilter === 'all' || shop.area === areaFilter;
+    const purposeMatches = purposeFilter === 'all' || matchesPurpose(shop, purposeFilter);
+
+    return areaMatches && purposeMatches;
+  });
+}
+
+export function pickWeightedShop(shops: Shop[]): Shop | null {
+  if (shops.length === 0) {
+    return null;
+  }
+
+  const totalWeight = shops.reduce((sum, shop) => sum + Math.max(shop.weight, 1), 0);
+  let randomPoint = Math.random() * totalWeight;
+
+  for (const shop of shops) {
+    randomPoint -= Math.max(shop.weight, 1);
+    if (randomPoint <= 0) {
+      return shop;
+    }
+  }
+
+  return shops[shops.length - 1];
+}
+
+export function pickRandomShop(shops: Shop[]): Shop | null {
+  if (shops.length === 0) {
+    return null;
+  }
+
+  return shops[Math.floor(Math.random() * shops.length)];
+}
+
+export function getCategoryLabel(category: string): string {
+  return CATEGORY_LABELS[category] ?? category;
+}
+
+function matchesPurpose(shop: Shop, purposeFilter: string): boolean {
+  const normalizedCategory = shop.category.toLowerCase();
+  const normalizedTags = shop.tags.map((tag) => tag.toLowerCase());
+
+  if (purposeFilter === 'cheap') {
+    return normalizedCategory === 'cheap' || shop.tags.includes('安い') || normalizedTags.includes('cheap');
+  }
+
+  return normalizedCategory === purposeFilter;
+}

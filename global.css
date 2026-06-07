@@ -1,0 +1,32 @@
+import type { CSSProperties } from 'react';
+
+type WheelStyle = CSSProperties & {
+  '--wheel-rotation': string;
+};
+
+type RouletteWheelProps = {
+  displayName: string;
+  candidateCount: number;
+  isSpinning: boolean;
+  rotation: number;
+};
+
+export function RouletteWheel({ displayName, candidateCount, isSpinning, rotation }: RouletteWheelProps) {
+  return (
+    <div className="roulette-wrap" aria-live="polite">
+      <div className="wheel-pointer" aria-hidden="true" />
+      <div
+        className={`roulette-wheel ${isSpinning ? 'is-spinning' : ''}`}
+        style={{ '--wheel-rotation': `${rotation}deg` } as WheelStyle}
+      >
+        <div className="wheel-hit-slice" aria-label={`針が指している候補: ${displayName}`}>
+          <span className="wheel-hit-label">{displayName}</span>
+        </div>
+        <div className="wheel-center">
+          <span className="wheel-target-label">{isSpinning ? '抽選中' : '候補'}</span>
+          <span className="wheel-count">{candidateCount}件</span>
+        </div>
+      </div>
+    </div>
+  );
+}
